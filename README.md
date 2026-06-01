@@ -53,6 +53,7 @@ The easiest way to get started is to run the handy `cli` Makefile target to buil
 ```
 $> make cli
 go build -mod vendor -ldflags="-s -w" -o bin/harvest-flickr-embeddings cmd/harvest-flickr-embeddings/main.go
+go build -mod vendor -ldflags="-s -w" -o bin/harvest-acmi-embeddings cmd/harvest-acmi-embeddings/main.go
 go build -mod vendor -ldflags="-s -w" -o bin/harvest-nga-embeddings cmd/harvest-nga-embeddings/main.go
 go build -mod vendor -ldflags="-s -w" -o bin/harvest-moma-embeddings cmd/harvest-moma-embeddings/main.go
 go build -mod vendor -ldflags="-s -w" -o bin/harvest-sfomuseum-media-embeddings cmd/harvest-sfomuseum-media-embeddings/main.go
@@ -159,6 +160,59 @@ _This_ package uses the [gocloud.dev/runtimevar](https://gocloud.dev/howto/runti
 
 * https://www.flickr.com/services/api/
 * https://github.com/aaronland/go-flickr-api
+
+### harvest-acmi-embeddings
+
+Generate Parquet-encoded embeddings from ACMI works TSV data and ACMI work thumbnails.
+
+```
+$> ./bin/harvest-acmi-embeddings -h
+Generate Parquet-encoded embeddings from ACMI works TSV data and ACMI work thumbnails.
+Usage:
+	./bin/harvest-acmi-embeddings [options]Valid options are:
+  -admin-header value
+    	Zero or more HTTP headers to send to the ACMI admin API, formatted as 'Header-Name: value'.
+  -admin-url-template string
+    	A URL template for fetching ACMI work JSON. The strings {id} and {slug} will be replaced. (default "https://admin.acmi.net.au/xos/works/{id}/")
+  -cache-check-lastmod
+    	A boolean value to indicate whether the last modified date of an object to harvest should be compared against the local cache.
+  -cache-uri string
+    	A register gocloud.dev/blob.Bucket URI to use for caching API responses and images. If null:// then no objects will be cached. (default "null://")
+  -embeddings-client-uri string
+    	A registered sfomuseum/go-embeddingsdb/client.Client URI. (default "mobileclip://?client-uri=grpc://localhost:8080")
+  -model value
+    	One or more models to derive embeddings for. This may also be a comma-separated list. If empty, the ACMI/SigLIP2/MobileCLIP defaults are used.
+  -output string
+    	The path where Parquet-encoded data should be written. If "-" then data will be written to STDOUT. (default "-")
+  -provider string
+    	The name of the provider to assign to each embeddings record. (default "acmi")
+  -verbose
+    	Enable verbose (debug) logging.
+  -website-url-template string
+    	A URL template for ACMI public work URLs. The strings {id} and {slug} will be replaced. (default "https://www.acmi.net.au/works/{id}--{slug}/")
+  -workers int
+    	The number of workers to use to fetch images (and derive embeddings) concurrently (default 5)
+  -works-tsv string
+    	The path to ACMI API works.tsv. (default "../acmi-api/app/tsv/works.tsv")
+```
+
+If no `-model` flags are passed the tool derives embeddings for:
+
+* `google/siglip2-so400m-patch16-naflex`
+* `google/siglip2-so400m-patch14-384`
+* `s2` (recorded by the MobileCLIP server as `apple/mobileclip_s2`)
+
+For example:
+
+```
+$> ./bin/harvest-acmi-embeddings \
+	-works-tsv ../acmi-api/app/tsv/works.tsv \
+	-output acmi.parquet
+```
+
+#### See also
+
+* https://www.acmi.net.au/works/
 
 ### harvest-nga-embeddings
 
