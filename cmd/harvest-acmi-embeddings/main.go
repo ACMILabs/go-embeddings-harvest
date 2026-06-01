@@ -55,7 +55,7 @@ func main() {
 	fs := flagset.NewFlagSet("acmi")
 
 	fs.StringVar(&works_tsv, "works-tsv", "../acmi-api/app/tsv/works.tsv", "The path to ACMI API works.tsv.")
-	fs.StringVar(&admin_url_template, "admin-url-template", "https://admin.acmi.net.au/xos/works/{id}/", "A URL template for fetching ACMI work JSON. The strings {id} and {slug} will be replaced.")
+	fs.StringVar(&admin_url_template, "admin-url-template", "https://admin.acmi.net.au/api/v2/works/?fields=*&xos_id={id}", "A URL template for fetching ACMI work JSON. The strings {id} and {slug} will be replaced.")
 	fs.StringVar(&website_url_template, "website-url-template", "https://www.acmi.net.au/works/{id}--{slug}/", "A URL template for ACMI public work URLs. The strings {id} and {slug} will be replaced.")
 	fs.StringVar(&provider, "provider", "acmi", "The name of the provider to assign to each embeddings record.")
 
@@ -220,19 +220,15 @@ func main() {
 				return
 			}
 
-			im_url_rsp := gjson.GetBytes(work_body, "thumbnail.image_url")
+			im_url_rsp := gjson.GetBytes(work_body, "items.0.meta.seo_image.meta.download_url")
 
 			if !im_url_rsp.Exists() || im_url_rsp.String() == "" {
-				logger.Debug("No thumbnail image URL")
+				logger.Debug("No SEO image download URL")
 				return
 			}
 
 			im_url := im_url_rsp.String()
-			depiction_id := gjson.GetBytes(work_body, "thumbnail.id").String()
-
-			if depiction_id == "" {
-				depiction_id = im_url
-			}
+			depiction_id := subject_id
 
 			logger.Debug("Fetch image", "url", im_url)
 

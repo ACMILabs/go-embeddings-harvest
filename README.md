@@ -163,17 +163,17 @@ _This_ package uses the [gocloud.dev/runtimevar](https://gocloud.dev/howto/runti
 
 ### harvest-acmi-embeddings
 
-Generate Parquet-encoded embeddings from ACMI works TSV data and ACMI work thumbnails.
+Generate Parquet-encoded embeddings from ACMI works TSV data and ACMI work SEO images.
 
 ```
 $> ./bin/harvest-acmi-embeddings -h
-Generate Parquet-encoded embeddings from ACMI works TSV data and ACMI work thumbnails.
+Generate Parquet-encoded embeddings from ACMI works TSV data and ACMI work SEO images.
 Usage:
 	./bin/harvest-acmi-embeddings [options]Valid options are:
   -admin-header value
     	Zero or more HTTP headers to send to the ACMI admin API, formatted as 'Header-Name: value'.
   -admin-url-template string
-    	A URL template for fetching ACMI work JSON. The strings {id} and {slug} will be replaced. (default "https://admin.acmi.net.au/xos/works/{id}/")
+    	A URL template for fetching ACMI work JSON. The strings {id} and {slug} will be replaced. (default "https://admin.acmi.net.au/api/v2/works/?fields=*&xos_id={id}")
   -cache-check-lastmod
     	A boolean value to indicate whether the last modified date of an object to harvest should be compared against the local cache.
   -cache-uri string
